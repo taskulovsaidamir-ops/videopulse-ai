@@ -1,0 +1,79 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-canvas: #090d12;
+  --color-surface: #0f161e;
+  --color-panel: #141d27;
+  --color-panel-hover: #192431;
+  --color-border-subtle: #1f2d3a;
+  --color-border-strong: #2b3d4f;
+  --color-accent-emerald: #10b981;
+  --color-accent-lime: #84cc16;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  background-color: #090d12;
+  color: #e6edf3;
+  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+/* Subtle Creator Studio backdrop */
+.studio-backdrop {
+  background-color: #090d12;
+  background-image:
+    radial-gradient(ellipse 65% 45% at 15% -5%, rgba(16, 185, 129, 0.11), transparent 60%),
+    radial-gradient(ellipse 50% 40% at 88% 0%, rgba(132, 204, 22, 0.07), transparent 55%);
+}
+
+/* Custom sleek dark scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #090d12;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1f2d3a;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #2e4255;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(25, 36, 49, 0.7) 25%,
+    rgba(39, 55, 73, 0.9) 50%,
+    rgba(25, 36, 49, 0.7) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+}

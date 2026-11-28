@@ -11,9 +11,9 @@
 - [x] **1.4** Создать `Tasks.md`, инициализировать Git-репозиторий и сделать коммит Шага 1.
 
 ## Шаг 2. Инициализация проекта и базовой дизайн-системы
-- [ ] **2.1** Инициализировать Next.js (App Router, TypeScript, Tailwind CSS v4, ESLint) и установить зависимости (`@google/genai`, `zod`, `lucide-react`).
-- [ ] **2.2** Настроить тёмную палитру Creator Studio (тёмный сланец + изумрудно-лаймовый акцент) в `src/app/globals.css` и шрифты `Inter` + `JetBrains Mono` в `src/app/layout.tsx`.
-- [ ] **2.3** Создать `.env.example`, проверить `.gitignore`, прогнать `lint` и `build`, сделать коммит Шага 2.
+- [x] **2.1** Инициализировать Next.js (App Router, TypeScript, Tailwind CSS v4, ESLint) и установить зависимости (`@google/genai`, `zod`, `lucide-react`).
+- [x] **2.2** Настроить тёмную палитру Creator Studio (тёмный сланец + изумрудно-лаймовый акцент) в `src/app/globals.css` и шрифты `Inter` + `JetBrains Mono` в `src/app/layout.tsx`.
+- [x] **2.3** Создать `.env.example`, проверить `.gitignore`, прогнать `lint` и `build`, сделать коммит Шага 2.
 
 ## Шаг 3. Доменная модель, контракты и интеграция Gemini 3.1 Flash-Lite
 - [ ] **3.1** Реализовать конфигурацию платформ и лимитов (`src/lib/platforms.ts`) и примеры заполнения (`src/lib/examples.ts`).
