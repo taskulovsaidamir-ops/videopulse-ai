@@ -34,7 +34,7 @@ export function AnalysisSkeleton() {
               {ANALYSIS_STEPS[stepIndex]}
             </p>
             <p className="font-mono text-[11px] text-slate-400">
-              Gemini 3.1 Flash-Lite • Шаг {stepIndex + 1} из {ANALYSIS_STEPS.length}
+              Gemini 3.8 Flash (Medium) • Шаг {stepIndex + 1} из {ANALYSIS_STEPS.length}
             </p>
           </div>
         </div>

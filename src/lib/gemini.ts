@@ -1,4 +1,4 @@
-import { GoogleGenAI, Type, type Schema } from "@google/genai";
+import { GoogleGenAI, ThinkingLevel, Type, type Schema } from "@google/genai";
 import { PLATFORMS } from "./platforms";
 import {
   EvaluationResultSchema,
@@ -7,7 +7,15 @@ import {
   type EvaluationResult,
 } from "./schemas";
 
-export const DEFAULT_GEMINI_MODEL = "gemini-3.1-flash-lite";
+export const DEFAULT_GEMINI_MODEL = "gemini-3.8-flash";
+export const DEFAULT_THINKING_LEVEL = ThinkingLevel.MEDIUM;
+
+function resolveThinkingLevel(raw?: string): ThinkingLevel {
+  const normalized = raw?.trim().toUpperCase();
+  if (normalized === "LOW") return ThinkingLevel.LOW;
+  if (normalized === "HIGH") return ThinkingLevel.HIGH;
+  return ThinkingLevel.MEDIUM;
+}
 
 export class MissingApiKeyError extends Error {
   constructor() {
@@ -31,7 +39,8 @@ function getGeminiConfig() {
     throw new MissingApiKeyError();
   }
   const model = process.env.GEMINI_MODEL?.trim() || DEFAULT_GEMINI_MODEL;
-  return { apiKey, model };
+  const thinkingLevel = resolveThinkingLevel(process.env.GEMINI_THINKING_LEVEL);
+  return { apiKey, model, thinkingLevel };
 }
 
 function buildResponseSchema(includeRewrite: boolean): Schema {
@@ -225,7 +234,7 @@ async function runEvaluation(params: {
   includeRewrite: boolean;
   userPrompt: string;
 }): Promise<EvaluationResult> {
-  const { apiKey, model } = getGeminiConfig();
+  const { apiKey, model, thinkingLevel } = getGeminiConfig();
   const ai = new GoogleGenAI({ apiKey });
 
   let rawText: string | undefined;
@@ -237,6 +246,9 @@ async function runEvaluation(params: {
         systemInstruction: buildSystemInstruction(params.platform, params.includeRewrite),
         responseMimeType: "application/json",
         responseSchema: buildResponseSchema(params.includeRewrite),
+        thinkingConfig: {
+          thinkingLevel,
+        },
         temperature: 0.4,
       },
     });
@@ -295,7 +307,7 @@ async function runEvaluation(params: {
       : ["Сформулируйте конкретный результат для зрителя в первых 5 секундах."],
     rewrites: normalizedRewrites,
     meta: {
-      model,
+      model: `${model} (${thinkingLevel.toLowerCase()})`,
       platform: params.platform,
       mode: params.mode,
     },

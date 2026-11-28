@@ -1,6 +1,6 @@
 # VideoPulse AI — Creator Studio
 
-Веб-инструмент на базе **Google Gemini 3.1 Flash-Lite** (`gemini-3.1-flash-lite`) для объективной оценки **идей новых роликов** и аудита **названия, описания и тегов** для **YouTube (длинные видео + Shorts)** и **Instagram Reels**.
+Веб-инструмент на базе **Google Gemini 3.8 Flash** (`gemini-3.8-flash`, `thinkingLevel: MEDIUM`) для объективной оценки **идей новых роликов** и аудита **названия, описания и тегов** для **YouTube (длинные видео + Shorts)** и **Instagram Reels**.
 
 ## Возможности
 
@@ -28,7 +28,8 @@
 2. Создайте `.env.local` на основе `.env.example` и укажите ваш ключ Google AI Studio:
    ```env
    GEMINI_API_KEY=ваш_ключ_из_google_ai_studio
-   GEMINI_MODEL=gemini-3.1-flash-lite
+   GEMINI_MODEL=gemini-3.8-flash
+   GEMINI_THINKING_LEVEL=MEDIUM
    ```
 
 3. Запустите dev-сервер:
@@ -66,6 +67,7 @@ gh repo create videopulse-ai --public --source=. --remote=origin --push
 vercel login
 vercel link
 vercel env add GEMINI_API_KEY production
-vercel env add GEMINI_MODEL production   # значение: gemini-3.1-flash-lite
+vercel env add GEMINI_MODEL production           # gemini-3.8-flash
+vercel env add GEMINI_THINKING_LEVEL production  # MEDIUM
 vercel --prod
 ```

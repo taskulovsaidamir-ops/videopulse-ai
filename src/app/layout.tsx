@@ -17,7 +17,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "VideoPulse AI — Оценка идей роликов и метаданных",
   description:
-    "Creator Studio на базе Gemini 3.1 Flash-Lite: честный скоринг 0–100 для идей видео, названий, описаний и тегов для YouTube, YouTube Shorts и Instagram Reels.",
+    "Creator Studio на базе Gemini 3.8 Flash (Medium): честный скоринг 0–100 для идей видео, названий, описаний и тегов для YouTube, YouTube Shorts и Instagram Reels.",
 };
 
 export default function RootLayout({

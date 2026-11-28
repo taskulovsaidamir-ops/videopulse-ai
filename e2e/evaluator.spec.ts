@@ -77,7 +77,7 @@ const MOCK_IDEA_RESULT = {
     ],
   },
   meta: {
-    model: "gemini-3.1-flash-lite",
+    model: "gemini-3.8-flash (medium)",
     platform: "youtube-long",
     mode: "idea",
   },
@@ -152,7 +152,7 @@ const MOCK_METADATA_RESULT = {
     tags: ["youtube старт", "съемка на смартфон", "тест камеры", "продвижение ютуб"],
   },
   meta: {
-    model: "gemini-3.1-flash-lite",
+    model: "gemini-3.8-flash (medium)",
     platform: "youtube-long",
     mode: "metadata",
   },
@@ -165,7 +165,7 @@ test.describe("VideoPulse AI — Creator Studio E2E", () => {
     await page.goto("/");
 
     await expect(page.getByText("VideoPulse AI").first()).toBeVisible();
-    await expect(page.getByText("gemini-3.1-flash-lite").first()).toBeVisible();
+    await expect(page.getByText("gemini-3.8-flash · medium").first()).toBeVisible();
     await expect(page.getByTestId("platform-youtube-long")).toHaveAttribute(
       "aria-pressed",
       "true"

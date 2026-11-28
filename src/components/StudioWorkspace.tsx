@@ -231,7 +231,7 @@ export function StudioWorkspace() {
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 px-4 text-xs text-slate-500 sm:px-6">
           <span>VideoPulse AI • Stateless Creator Studio (без хранения истории)</span>
           <span className="font-mono text-[11px] text-slate-500">
-            Powered by Google Gemini 3.1 Flash-Lite
+            Powered by Google Gemini 3.8 Flash (Medium)
           </span>
         </div>
       </footer>

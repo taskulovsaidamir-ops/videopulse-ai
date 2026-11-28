@@ -49,7 +49,7 @@ export function HeaderBar({
                 </span>
                 <span className="hidden items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 font-mono text-[11px] font-medium text-emerald-300 sm:inline-flex">
                   <span className="h-1.5 w-1.5 rounded-full bg-lime-400" />
-                  gemini-3.1-flash-lite
+                  gemini-3.8-flash · medium
                 </span>
               </div>
               <p className="text-xs text-slate-400">
@@ -60,7 +60,7 @@ export function HeaderBar({
 
           <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] font-medium text-emerald-300 sm:hidden">
             <span className="h-1.5 w-1.5 rounded-full bg-lime-400" />
-            3.1 Flash-Lite
+            3.8 Flash
           </span>
         </div>
 
