@@ -8,13 +8,46 @@ import {
 } from "./schemas";
 
 export const DEFAULT_GEMINI_MODEL = "gemini-3.8-flash";
+export const DEFAULT_FALLBACK_MODEL = "gemini-3.1-flash-lite";
 export const DEFAULT_THINKING_LEVEL = ThinkingLevel.MEDIUM;
+const PRIMARY_TIMEOUT_MS = 22_000;
+const FALLBACK_TIMEOUT_MS = 20_000;
 
 function resolveThinkingLevel(raw?: string): ThinkingLevel {
   const normalized = raw?.trim().toUpperCase();
   if (normalized === "LOW") return ThinkingLevel.LOW;
   if (normalized === "HIGH") return ThinkingLevel.HIGH;
   return ThinkingLevel.MEDIUM;
+}
+
+function isRetryableOverloadError(message: string): boolean {
+  const lower = message.toLowerCase();
+  return (
+    lower.includes("503") ||
+    lower.includes("unavailable") ||
+    lower.includes("high demand") ||
+    lower.includes("overloaded") ||
+    lower.includes("429") ||
+    lower.includes("resource_exhausted") ||
+    lower.includes("timeout") ||
+    lower.includes("timed out")
+  );
+}
+
+async function withTimeout<T>(promise: Promise<T>, timeoutMs: number, label: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => {
+          reject(new Error(`Request timed out after ${Math.round(timeoutMs / 1000)}s (${label})`));
+        }, timeoutMs);
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
 }
 
 export class MissingApiKeyError extends Error {
@@ -39,8 +72,9 @@ function getGeminiConfig() {
     throw new MissingApiKeyError();
   }
   const model = process.env.GEMINI_MODEL?.trim() || DEFAULT_GEMINI_MODEL;
+  const fallbackModel = process.env.GEMINI_FALLBACK_MODEL?.trim() || DEFAULT_FALLBACK_MODEL;
   const thinkingLevel = resolveThinkingLevel(process.env.GEMINI_THINKING_LEVEL);
-  return { apiKey, model, thinkingLevel };
+  return { apiKey, model, fallbackModel, thinkingLevel };
 }
 
 function buildResponseSchema(includeRewrite: boolean): Schema {
@@ -234,29 +268,56 @@ async function runEvaluation(params: {
   includeRewrite: boolean;
   userPrompt: string;
 }): Promise<EvaluationResult> {
-  const { apiKey, model, thinkingLevel } = getGeminiConfig();
+  const { apiKey, model, fallbackModel, thinkingLevel } = getGeminiConfig();
   const ai = new GoogleGenAI({ apiKey });
 
+  const systemInstruction = buildSystemInstruction(params.platform, params.includeRewrite);
+  const responseSchema = buildResponseSchema(params.includeRewrite);
+
   let rawText: string | undefined;
-  try {
-    const response = await ai.models.generateContent({
-      model,
-      contents: params.userPrompt,
-      config: {
-        systemInstruction: buildSystemInstruction(params.platform, params.includeRewrite),
-        responseMimeType: "application/json",
-        responseSchema: buildResponseSchema(params.includeRewrite),
-        thinkingConfig: {
-          thinkingLevel,
+  let usedModelLabel = `${model} (${thinkingLevel.toLowerCase()})`;
+
+  async function callModel(targetModel: string, useThinking: boolean, timeoutMs: number) {
+    const response = await withTimeout(
+      ai.models.generateContent({
+        model: targetModel,
+        contents: params.userPrompt,
+        config: {
+          systemInstruction,
+          responseMimeType: "application/json",
+          responseSchema,
+          ...(useThinking ? { thinkingConfig: { thinkingLevel } } : {}),
+          temperature: 0.4,
         },
-        temperature: 0.4,
-      },
-    });
-    rawText = response.text;
-  } catch (err) {
-    const message =
-      err instanceof Error ? err.message : "Неизвестная ошибка при обращении к Gemini API.";
-    throw new GeminiApiError(`Ошибка Gemini API (${model}): ${message}`);
+      }),
+      timeoutMs,
+      targetModel
+    );
+    return response.text;
+  }
+
+  try {
+    rawText = await callModel(model, model.includes("3.8"), PRIMARY_TIMEOUT_MS);
+  } catch (primaryErr) {
+    const primaryMessage =
+      primaryErr instanceof Error
+        ? primaryErr.message
+        : "Неизвестная ошибка при обращении к Gemini API.";
+
+    if (fallbackModel && fallbackModel !== model && isRetryableOverloadError(primaryMessage)) {
+      try {
+        rawText = await callModel(fallbackModel, false, FALLBACK_TIMEOUT_MS);
+        usedModelLabel = `${fallbackModel} (fallback)`;
+      } catch (fallbackErr) {
+        const fallbackMessage =
+          fallbackErr instanceof Error ? fallbackErr.message : primaryMessage;
+        throw new GeminiApiError(
+          `Модель ${model} временно перегружена, а резервная ${fallbackModel} не ответила: ${fallbackMessage}`
+        );
+      }
+    } else {
+      throw new GeminiApiError(`Ошибка Gemini API (${model}): ${primaryMessage}`);
+    }
   }
 
   if (!rawText) {
@@ -307,7 +368,7 @@ async function runEvaluation(params: {
       : ["Сформулируйте конкретный результат для зрителя в первых 5 секундах."],
     rewrites: normalizedRewrites,
     meta: {
-      model: `${model} (${thinkingLevel.toLowerCase()})`,
+      model: usedModelLabel,
       platform: params.platform,
       mode: params.mode,
     },

@@ -45,26 +45,45 @@ export function StudioWorkspace() {
   const isCurrentLoading = loadingTab === activeTab;
   const currentError = errorByTab[activeTab];
 
+  async function postEvaluation(url: string, payload: unknown): Promise<EvaluationResult> {
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 45_000);
+    try {
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        signal: controller.signal,
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data?.error || "Ошибка сервера при выполнении оценки.");
+      }
+      return data as EvaluationResult;
+    } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") {
+        throw new Error(
+          "ИИ-сервер отвечает слишком долго (превышен таймаут 45 сек). Нажмите «Повторить анализ»."
+        );
+      }
+      throw err;
+    } finally {
+      window.clearTimeout(timeoutId);
+    }
+  }
+
   async function submitIdeaEvaluation() {
     setLoadingTab("idea");
     setErrorByTab((prev) => ({ ...prev, idea: null }));
     try {
-      const response = await fetch("/api/evaluate-idea", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          platform: platformId,
-          idea: ideaForm.idea,
-          audience: ideaForm.audience,
-          hook: ideaForm.hook,
-          includeRewrite: ideaForm.includeRewrite,
-        }),
+      const data = await postEvaluation("/api/evaluate-idea", {
+        platform: platformId,
+        idea: ideaForm.idea,
+        audience: ideaForm.audience,
+        hook: ideaForm.hook,
+        includeRewrite: ideaForm.includeRewrite,
       });
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data?.error || "Ошибка сервера при оценке идеи.");
-      }
-      setIdeaResult(data as EvaluationResult);
+      setIdeaResult(data);
     } catch (err) {
       const message =
         err instanceof Error ? err.message : "Не удалось связаться с сервером оценки.";
@@ -78,23 +97,15 @@ export function StudioWorkspace() {
     setLoadingTab("metadata");
     setErrorByTab((prev) => ({ ...prev, metadata: null }));
     try {
-      const response = await fetch("/api/evaluate-metadata", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          platform: platformId,
-          title: metadataForm.title,
-          description: metadataForm.description,
-          tags: metadataForm.tags,
-          ideaContext: metadataForm.ideaContext,
-          includeRewrite: metadataForm.includeRewrite,
-        }),
+      const data = await postEvaluation("/api/evaluate-metadata", {
+        platform: platformId,
+        title: metadataForm.title,
+        description: metadataForm.description,
+        tags: metadataForm.tags,
+        ideaContext: metadataForm.ideaContext,
+        includeRewrite: metadataForm.includeRewrite,
       });
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data?.error || "Ошибка сервера при оценке метаданных.");
-      }
-      setMetadataResult(data as EvaluationResult);
+      setMetadataResult(data);
     } catch (err) {
       const message =
         err instanceof Error ? err.message : "Не удалось связаться с сервером оценки.";
